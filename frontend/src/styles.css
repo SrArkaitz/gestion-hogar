@@ -488,6 +488,7 @@ label.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; wi
 .bday { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; font: inherit; color: var(--fg); background: var(--card); border: 0; border-left: 4px solid var(--k-cumple); border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; cursor: pointer; }
 .bday .who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .bday .t { font-weight: 700; }
+.bday .addr { margin-top: 4px; font-size: 13px; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
 .bday .left { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .bday.soon .left { color: var(--k-cumple); font-weight: 700; }
 
@@ -770,3 +771,19 @@ form.ng-submitted :is(input, select, textarea).ng-invalid:focus-visible { outlin
 .photo-view figure { margin: 0; max-width: min(100%, 720px); display: flex; flex-direction: column; gap: 10px; background: var(--card); border-radius: 14px; padding: 10px; box-shadow: var(--shadow); }
 .photo-view img { display: block; max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; }
 .photo-view figcaption { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; padding: 0 4px; }
+
+/* Notas */
+.notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; align-items: start; }
+.note { background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; border-top: 3px solid transparent; }
+.note.pinned { border-top-color: var(--accent); }
+.note-body { all: unset; display: flex; flex-direction: column; gap: 4px; cursor: pointer; min-width: 0; }
+.note-body:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.note .t { font-weight: 700; overflow-wrap: anywhere; }
+.note .txt { font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; }
+.note .meta .by { color: var(--muted); }
+.note .pin { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.note .pin svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.note .pin.on { color: var(--accent); }
+.note .pin.on svg { fill: currentColor; }
+.note .pin:hover { background: var(--surface); }
+.dlg.finish p { margin: 0; }

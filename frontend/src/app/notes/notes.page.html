@@ -1,0 +1,88 @@
+<header class="top">
+  <div>
+    <h1>Tareas</h1>
+    <p class="sub">Notas: lo que conviene tener a mano, como el wifi, teléfonos o tallas.</p>
+  </div>
+  <button type="button" class="btn" (click)="open(null)">Nueva nota</button>
+</header>
+
+<app-tasks-tabs />
+
+@if (store.notes().length > 3 || query()) {
+  <div class="filters">
+    <label class="search">
+      <span class="sr-only">Buscar en las notas</span>
+      <input type="search" name="q" placeholder="Buscar en las notas" [(ngModel)]="query" />
+    </label>
+  </div>
+}
+
+@if (store.error() || (store.loading() && !store.notes().length)) {
+  <div class="status" [class.err]="!!store.error()" role="status">{{ store.error() ?? 'Cargando notas…' }}</div>
+}
+
+<div class="notes">
+  @for (n of visible(); track n.id) {
+    <article class="note" [class.pinned]="n.pinned">
+      <button type="button" class="note-body" (click)="open(n)" [attr.aria-label]="'Abrir ' + n.title">
+        <span class="t">{{ n.title }}</span>
+        @if (n.text) {
+          <span class="txt">{{ n.text }}</span>
+        }
+      </button>
+      <div class="meta">
+        @if (n.personal) {
+          <span class="tag">Solo tú</span>
+        }
+        <span class="by">{{ byline(n) }}</span>
+        <button type="button" class="pin" [class.on]="n.pinned" [attr.aria-pressed]="n.pinned"
+                [attr.aria-label]="(n.pinned ? 'Desfijar: ' : 'Fijar arriba: ') + n.title" [title]="n.pinned ? 'Desfijar' : 'Fijar arriba'" (click)="togglePin(n)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 4 4H6l4-4zM12 14v7" /></svg>
+        </button>
+      </div>
+    </article>
+  } @empty {
+    @if (!store.loading() && !store.error()) {
+      <p class="empty">
+        @if (query()) { Ninguna nota con «{{ query() }}». } @else { Aún no hay notas. Apunta la primera con «Nueva nota»: la contraseña del wifi, el teléfono del fontanero… }
+      </p>
+    }
+  }
+</div>
+
+@if (editing() !== undefined) {
+  <div class="veil" (click)="editing.set(undefined)">
+    <form class="dlg" role="dialog" aria-modal="true" [attr.aria-label]="editing() ? 'Editar nota' : 'Nueva nota'"
+          (click)="$event.stopPropagation()" (keydown.escape)="editing.set(undefined)" (ngSubmit)="save()" autocomplete="off">
+      <h3>{{ editing() ? 'Editar nota' : 'Nueva nota' }}</h3>
+      <label><span>Título <span class="req" aria-hidden="true">*</span></span>
+        <input name="title" required [maxlength]="titleMax" placeholder="Wifi" [(ngModel)]="title" />
+      </label>
+      <label>Nota
+        <textarea name="text" rows="8" [maxlength]="textMax" placeholder="Escribe lo que quieras apuntar" [(ngModel)]="text"></textarea>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="pinned" [(ngModel)]="pinned" />
+        Fijada arriba
+      </label>
+      @if (canChangePersonal()) {
+        <label class="check">
+          <input type="checkbox" name="personal" [(ngModel)]="personal" />
+          Solo para mí (los demás de la casa no la ven)
+        </label>
+      }
+      @if (formError()) {
+        <p class="form-err" role="alert">{{ formError() }}</p>
+      }
+      <div class="acts">
+        @if (editing()) {
+          <button type="button" class="btn danger" [disabled]="busy()" (click)="remove()">Borrar</button>
+        }
+        <div class="r">
+          <button type="button" class="btn ghost" (click)="editing.set(undefined)">Cancelar</button>
+          <button type="submit" class="btn" [disabled]="busy() || !title().trim()">Guardar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+}

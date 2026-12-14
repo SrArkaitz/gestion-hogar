@@ -1,0 +1,4 @@
+import { Routes } from '@angular/router';
+import { NotesPage } from './notes.page';
+
+export const NOTES_ROUTES: Routes = [{ path: '', component: NotesPage, title: 'Notas · Hogar' }];

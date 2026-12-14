@@ -22,6 +22,9 @@
         <span class="who">
           <span class="t">{{ r.b.name }}</span>
           <span class="n">{{ dateText(r.b) }}@if (r.age !== null) { · cumple {{ r.age }}}@if (r.member) { · De la casa}</span>
+          @if (r.b.address) {
+            <span class="addr">{{ r.b.address }}</span>
+          }
         </span>
         <span class="left">{{ leftText(r.daysLeft) }}</span>
       </button>
@@ -60,6 +63,9 @@
           <input type="number" name="year" min="1900" [max]="thisYear" inputmode="numeric" placeholder="1990" [(ngModel)]="year" />
         </label>
       </div>
+      <label>Dirección
+        <textarea name="address" rows="2" [maxlength]="addressMax" placeholder="Calle, número, piso, código postal y ciudad" [(ngModel)]="address"></textarea>
+      </label>
       <p class="hint">El aviso llega a toda la casa a las 9:00 del día del cumpleaños.</p>
       @if (formError()) {
         <p class="form-err" role="alert">{{ formError() }}</p>

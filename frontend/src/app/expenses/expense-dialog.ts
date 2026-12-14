@@ -100,6 +100,10 @@ export class ExpenseDialog implements OnInit {
   readonly fixedConcept = input<string | null>(null);
   /** Importe que se propone (el aproximado de la factura). */
   readonly suggestedAmount = input<number | null>(null);
+  /** Datos que se proponen en un gasto nuevo (al terminar la compra: concepto, categoría y notas). */
+  readonly preset = input<Partial<Pick<ExpenseInput, 'concept' | 'category' | 'notes'>> | null>(null);
+  /** Título del diálogo en lugar de «Nuevo gasto». */
+  readonly headingText = input<string | null>(null);
 
   readonly save = output<ExpenseInput>();
   readonly delete = output<void>();
@@ -118,7 +122,7 @@ export class ExpenseDialog implements OnInit {
   protected readonly error = signal('');
 
   protected readonly heading = computed(() =>
-    this.fixedConcept() ? `Pagar ${this.fixedConcept()}` : this.expense() ? 'Editar gasto' : 'Nuevo gasto',
+    this.fixedConcept() ? `Pagar ${this.fixedConcept()}` : this.expense() ? 'Editar gasto' : (this.headingText() ?? 'Nuevo gasto'),
   );
   protected readonly categoryOptions = computed(() =>
     [...new Set([...EXPENSE_CATEGORIES, ...this.usedCategories()])].sort((a, b) => a.localeCompare(b, 'es')),
@@ -151,6 +155,12 @@ export class ExpenseDialog implements OnInit {
     } else {
       const suggested = this.suggestedAmount();
       if (suggested) this.amountText.set((suggested / 100).toFixed(2).replace('.', ','));
+      const preset = this.preset();
+      if (preset) {
+        this.concept.set(preset.concept ?? '');
+        this.category.set(preset.category ?? '');
+        this.notes.set(preset.notes ?? '');
+      }
       this.paidById.set(this.members().some((m) => m.id === this.me()) ? this.me() : (this.members()[0]?.id ?? ''));
       this.participants.set(this.members().map((m) => m.id));
     }

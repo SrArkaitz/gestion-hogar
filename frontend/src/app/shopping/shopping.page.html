@@ -65,6 +65,12 @@
 } @else if (store.loading()) {
   <div class="status" role="status">Cargando la lista…</div>
 }
+@if (notice()) {
+  <div class="notice" role="status">
+    {{ notice() }} <a routerLink="/gastos">Ver gastos</a>
+    <button type="button" class="link" aria-label="Cerrar aviso" (click)="notice.set('')">×</button>
+  </div>
+}
 
 <div class="shop">
   @for (g of groups(); track g.section) {
@@ -122,6 +128,27 @@
     </section>
   }
 </div>
+
+@if (finishing() === 'ask') {
+  <div class="veil" (click)="finishing.set(null)">
+    <div class="dlg finish" role="dialog" aria-modal="true" aria-labelledby="finish-h" (click)="$event.stopPropagation()" (keydown.escape)="finishing.set(null)">
+      <h3 id="finish-h">Compra terminada</h3>
+      <p class="n">{{ inCart().length === 1 ? 'Se quitará de la lista lo que hay' : 'Se quitarán de la lista los ' + inCart().length + ' artículos que hay' }} en el carro.</p>
+      <p><strong>¿Añadir la compra a Gastos?</strong> Pones lo que ha costado y se reparte entre la casa.</p>
+      <div class="acts">
+        <button type="button" class="btn ghost" (click)="finishing.set(null)">Cancelar</button>
+        <div class="r">
+          <button type="button" class="btn ghost" (click)="onlyClear()">No, solo quitar</button>
+          <button type="button" class="btn" (click)="askExpense()">Sí, añadir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+@if (finishing() === 'expense') {
+  <app-expense-dialog [members]="expenseMembers()" [me]="me()" [preset]="expensePreset()" headingText="Gasto de la compra"
+                      (save)="onExpenseSave($event)" (close)="finishing.set(null)" />
+}
 
 @if (viewing(); as v) {
   <div class="veil photo-view" role="dialog" aria-modal="true" [attr.aria-label]="'Foto de ' + v.name" (click)="viewing.set(null)" (keydown.escape)="viewing.set(null)" tabindex="-1">

@@ -17,36 +17,37 @@ datasource db {
 
 /// Una casa. Cada persona puede estar en varias.
 model Household {
-  id             String            @id @default(uuid())
-  name           String
+  id               String            @id @default(uuid())
+  name             String
   /// Secciones que la casa no usa, separadas por comas (claves de MODULES en @hogar/shared).
   /// Se ocultan pero no se borra nada. Vacío: se ven todas.
-  hiddenModules  String            @default("")
+  hiddenModules    String            @default("")
   /// Los platos del menú semanal salen en el calendario
-  menuInCalendar Boolean           @default(true)
+  menuInCalendar   Boolean           @default(true)
   /// Un moderador le ha quitado la posibilidad de hacer públicas sus recetas (null: puede)
   publishBlockedAt DateTime?
-  createdAt      DateTime          @default(now())
-  members        HouseholdMember[]
-  invitations    Invitation[]
-  tasks          Task[]
-  ideas          Idea[]
-  recurring      RecurringTask[]
-  shopping       ShoppingItem[]
-  products       ShoppingProduct[]
-  recipes        Recipe[]
-  menu           MenuEntry[]
-  expenses       Expense[]
-  settlements    Settlement[]
-  bills          Bill[]
-  events         CalendarEvent[]
-  favorites      RecipeFavorite[]
-  recipeSaves    RecipeSave[]
-  comments       Comment[]
-  birthdays      Birthday[]
-  inventory      InventoryItem[]
-  equipment      Equipment[]
-  maintenance    Maintenance[]
+  createdAt        DateTime          @default(now())
+  members          HouseholdMember[]
+  invitations      Invitation[]
+  tasks            Task[]
+  ideas            Idea[]
+  notes            Note[]
+  recurring        RecurringTask[]
+  shopping         ShoppingItem[]
+  products         ShoppingProduct[]
+  recipes          Recipe[]
+  menu             MenuEntry[]
+  expenses         Expense[]
+  settlements      Settlement[]
+  bills            Bill[]
+  events           CalendarEvent[]
+  favorites        RecipeFavorite[]
+  recipeSaves      RecipeSave[]
+  comments         Comment[]
+  birthdays        Birthday[]
+  inventory        InventoryItem[]
+  equipment        Equipment[]
+  maintenance      Maintenance[]
 }
 
 model User {
@@ -73,6 +74,8 @@ model User {
   tasksCreated      Task[]                  @relation("TaskCreatedBy")
   tasksAssigned     TaskAssignee[]
   ideas             Idea[]
+  notesCreated      Note[]                  @relation("NoteCreatedBy")
+  notesUpdated      Note[]                  @relation("NoteUpdatedBy")
   recurringCreated  RecurringTask[]         @relation("RecurringCreatedBy")
   recurringAssigned RecurringTaskAssignee[]
   pushSubscriptions PushSubscription[]
@@ -264,6 +267,27 @@ model Idea {
   updatedAt    DateTime  @updatedAt
 
   @@index([householdId, status])
+}
+
+// ---------- Notas ----------
+
+/// Nota de la casa (pestaña de Tareas). Las personales solo las ve quien las creó.
+model Note {
+  id          String    @id @default(uuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  title       String
+  text        String    @default("")
+  pinned      Boolean   @default(false)
+  personal    Boolean   @default(false)
+  createdById String
+  createdBy   User      @relation("NoteCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  updatedById String
+  updatedBy   User      @relation("NoteUpdatedBy", fields: [updatedById], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([householdId])
 }
 
 /// Artículo de la lista de la compra de una casa (una sola lista por casa).
@@ -481,6 +505,8 @@ model Birthday {
   month       Int
   day         Int
   year        Int?
+  /// Dirección (opcional), solo para verla en la lista de cumpleaños
+  address     String    @default("")
   createdAt   DateTime  @default(now())
 
   @@index([householdId])

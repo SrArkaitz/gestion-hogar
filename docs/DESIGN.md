@@ -22,19 +22,21 @@ Una aplicación web para organizar la casa en un solo sitio: tareas, ideas, comp
 | # | Módulo | Qué hace |
 |---|--------|----------|
 | 1 | **Tareas** | Tablero con columnas, prioridad (alta, media, baja), fecha límite y personas asignadas. Incluye **tareas recurrentes** que se crean solas cada cierto tiempo. |
-| 2 | **Ideas** | Espacio aparte para apuntar ideas y valorarlas. Una idea **aceptada** pasa a ser una tarea con un botón. |
-| 3 | **Lista de la compra** | Lista compartida para usar en el súper desde el móvil, marcando lo que se va cogiendo. |
-| 4 | **Recetas y menús** | Recetario de platos y menú semanal opcional que manda los ingredientes a la lista de la compra. |
-| 5 | **Gastos y facturas** | Gastos de casa repartidos entre los miembros y facturas fijas (luz, agua, internet). |
-| 6 | **Calendario** | Reúne todo lo que tiene fecha: tareas, menús, facturas, revisiones y **cumpleaños**. |
-| 7 | **Inventario** | Qué hay en casa (despensa, limpieza), aviso cuando algo se acaba para pasarlo a la compra, y garantías y manuales de electrodomésticos. |
-| 8 | **Mantenimiento** | Revisiones periódicas de la casa y del coche (ITV, caldera, filtros), con historial y próxima fecha. |
+| 2 | **Notas** | Apuntes sueltos de la casa (el wifi, teléfonos, tallas), compartidos o solo para uno. Pestaña de Tareas. |
+| 3 | **Ideas** | Espacio aparte para apuntar ideas y valorarlas. Una idea **aceptada** pasa a ser una tarea con un botón. |
+| 4 | **Lista de la compra** | Lista compartida para usar en el súper desde el móvil, marcando lo que se va cogiendo. |
+| 5 | **Recetas y menús** | Recetario de platos y menú semanal opcional que manda los ingredientes a la lista de la compra. |
+| 6 | **Gastos y facturas** | Gastos de casa repartidos entre los miembros y facturas fijas (luz, agua, internet). |
+| 7 | **Calendario** | Reúne todo lo que tiene fecha: tareas, menús, facturas, revisiones y **cumpleaños**. |
+| 8 | **Inventario** | Qué hay en casa (despensa, limpieza), aviso cuando algo se acaba para pasarlo a la compra, y garantías y manuales de electrodomésticos. |
+| 9 | **Mantenimiento** | Revisiones periódicas de la casa y del coche (ITV, caldera, filtros), con historial y próxima fecha. |
 
 ### Relaciones entre módulos
 
 - Ideas → Tareas: aceptar una idea crea una tarea con su título, notas y prioridad.
 - Recetas y menús → Compra: los ingredientes del menú de la semana se suman y se añaden a la lista.
 - Inventario → Compra: un producto que se acaba se añade a la lista.
+- Compra → Gastos: al quitar los comprados se puede apuntar lo que ha costado la compra como gasto.
 - Tareas, Menús, Facturas, Mantenimiento y Cumpleaños → Calendario.
 - Mantenimiento y Tareas recurrentes → Notificaciones.
 
@@ -63,7 +65,7 @@ Una aplicación web para organizar la casa en un solo sitio: tareas, ideas, comp
 
 ### 3.1 Tareas
 
-- **Tres pestañas, en este orden:** *Personales* (`/tareas`, la que se abre al entrar), las tuyas, que solo ves tú; *Del hogar* (`/tareas/hogar`), las de la casa, que ven todos sus miembros; e *Ideas* (`/tareas/ideas`, ver 3.2). Ideas ya no tiene entrada propia en el menú; si una casa oculta las tareas pero usa las ideas, «Tareas» lleva a ellas. Los dos tableros funcionan igual (columnas, prioridad, fecha, categoría). Una tarea personal no se asigna a nadie más: es de quien la crea y lleva su color. Tampoco pasa de una pestaña a la otra.
+- **Cuatro pestañas, en este orden:** *Personales* (`/tareas`, la que se abre al entrar), las tuyas, que solo ves tú; *Del hogar* (`/tareas/hogar`), las de la casa, que ven todos sus miembros; *Notas* (`/tareas/notas`, ver 3.2) e *Ideas* (`/tareas/ideas`, ver 3.2b). Notas e Ideas no tienen entrada propia en el menú; si una casa oculta las tareas pero usa las notas o las ideas, «Tareas» lleva a ellas. Los dos tableros funcionan igual (columnas, prioridad, fecha, categoría). Una tarea personal no se asigna a nadie más: es de quien la crea y lleva su color. Tampoco pasa de una pestaña a la otra.
 - **Personales:** salen en tu calendario y en tu recordatorio de las 9:00, nunca en los de los demás. Si sales de una casa, se borran tus personales de esa casa. Las recurrentes son solo del hogar.
 - **Columnas:** Por hacer, En curso y Hecho. Se mueven arrastrando, también en el móvil.
 - **Campos:** título, notas, prioridad, fecha límite (opcional), personas asignadas (ninguna, una o varias) y categoría (por ejemplo Casa, Recados o Papeleo) para filtrar.
@@ -91,9 +93,17 @@ Una aplicación web para organizar la casa en un solo sitio: tareas, ideas, comp
 - **Número en el icono de la app:** los no leídos de la campanita. Lo pone cada aviso push al llegar y se actualiza al abrir la app y al leer o quitar avisos. Funciona en iPhone y iPad con la app instalada (iOS 16.4 o posterior) y en el ordenador; en Android el sistema no deja poner números y el icono muestra un punto cuando hay avisos.
 - **Claves VAPID:** el servidor las genera la primera vez y las guarda en la base de datos; no hay nada que configurar. Al cerrar sesión se quitan los avisos de ese dispositivo.
 
-### 3.2 Ideas
+### 3.2 Notas
 
-- Es la tercera pestaña de *Tareas*. Se puede ocultar por separado en *Casa → Secciones*.
+- Es la tercera pestaña de *Tareas*, antes de *Ideas*. Se puede ocultar por separado en *Casa → Secciones*.
+- **Nota:** título y texto libre (respeta los saltos de línea), para lo que conviene tener a mano: la clave del wifi, el teléfono del fontanero, tallas…
+- **De la casa o personal:** por defecto la ven y la cambian todos los de la casa. Con *Solo para mí* solo la ve quien la creó (para los demás no existe); solo esa persona puede hacerla personal o volver a compartirla.
+- **Fijar:** con la chincheta sale arriba. Después, la última que se ha cambiado. Cada nota enseña quién la cambió por última vez y cuándo (fijarla no cuenta como cambiarla).
+- **Buscar:** con más de tres notas aparece un buscador por título y texto (sin importar tildes ni mayúsculas).
+
+### 3.2b Ideas
+
+- Es la cuarta pestaña de *Tareas*. Se puede ocultar por separado en *Casa → Secciones*.
 - **Campos:** título, descripción, categoría (casa, viaje, compra grande, proyecto…), quién la propone y fecha.
 - **Estados:** Nueva, En valoración, Aceptada y Descartada.
 - **Aceptar:** se elige la prioridad y a qué tareas va: *Del hogar* (la opción de siempre) o *Personales*, las de quien la acepta, que solo verá esa persona (los demás ven «En las tareas personales de…»). Se crea una tarea en «Por hacer» con el título, la descripción (como notas) y la categoría de la idea, que queda enlazada a ella. Una idea aceptada ya no cambia de estado; si su tarea se borra, la idea sigue como aceptada.
@@ -105,7 +115,7 @@ Una aplicación web para organizar la casa en un solo sitio: tareas, ideas, comp
 - **Una lista por casa**, compartida. Mientras está abierta se actualiza sola cada pocos segundos, para que dos personas puedan comprar a la vez cada una con su móvil.
 - **Artículo:** nombre, cantidad en texto libre ("2", "1 kg", "una caja grande") y sección. Añadir algo que ya está en la lista no lo repite: si estaba en el carro vuelve a pendiente y, si se indica cantidad, se cambia.
 - **Secciones fijas**, en el orden en que se muestran: Fruta y verdura, Carne y pescado, Lácteos y huevos, Panadería, Despensa, Congelados, Bebidas, Limpieza, Higiene y Otros. La primera vez se adivina por el nombre (leche → Lácteos y huevos); si se cambia a mano, se recuerda para la próxima.
-- **Comprado:** se marca con un toque y pasa, tachado, a *En el carro*. Se puede desmarcar. *Quitar comprados* los quita todos al terminar.
+- **Comprado:** se marca con un toque y pasa, tachado, a *En el carro*. Se puede desmarcar. *Quitar comprados* los quita todos al terminar. Si la casa usa Gastos, antes pregunta «¿Añadir la compra a Gastos?»: con *Sí, añadir* se abre un gasto ya rellenado (concepto «Compra», categoría Supermercado, pagado por quien lo apunta, repartido entre toda la casa y lo comprado en las notas) en el que solo falta el importe; al guardarlo se quitan los comprados. *No, solo quitar* los quita sin gasto y *Cancelar* no hace nada.
 - **Habituales:** cada producto añadido se guarda con su sección y su última cantidad. Los más comprados aparecen como botones para añadirlos con un toque y, al escribir, se sugieren los que coinciden (salvo los que ya están en la lista). Un producto mal escrito se puede olvidar desde las sugerencias.
 - **Sin conexión** (en el súper sin cobertura): la app abre y enseña la última lista guardada, con un aviso de que no hay conexión y de cuándo es. Lo que se tache se guarda en el móvil (aunque se cierre la app) y se envía solo al volver la conexión. Añadir, editar o quitar artículos necesita conexión. Con conexión siempre se usa lo último del servidor; lo guardado solo cuando la red no responde (o tarda más de 5 s). Al cerrar sesión se borra lo guardado.
 - **Foto opcional** de un artículo (al editarlo: «Añadir foto»), para reconocerlo en la tienda (la leche de esa marca, el envase exacto). En la lista sale un clip; al tocarlo se ve en grande. Se reduce antes de subirla y se borra al quitar el artículo o «Quitar comprados». Subirla necesita conexión.
@@ -158,7 +168,7 @@ Una aplicación web para organizar la casa en un solo sitio: tareas, ideas, comp
 ### 3.6 Calendario
 
 - **Vista de mes y de semana** con lo que tiene fecha en las secciones que use la casa: tareas con fecha límite, las próximas veces de las tareas recurrentes, platos del menú y vencimientos de facturas (también los de los meses siguientes). Cada cosa lleva a su sección. En el mes, al tocar un día se ve su lista; en el móvil, cada día enseña puntos de colores (personas, casa, cada tipo y uno gris para mantenimiento y garantías).
-- **Cumpleaños:** nombre, día y mes, y año si se sabe (para decir cuántos cumple). El aviso llega a todos el mismo día del cumpleaños, sin antelación que elegir. Se repiten cada año; el 29 de febrero, los años no bisiestos, cae el 28. Pestaña propia, del más cercano al más lejano.
+- **Cumpleaños:** nombre, día y mes, y año si se sabe (para decir cuántos cumple), y dirección opcional (para mandar una felicitación o un regalo), que solo sale en la pestaña de cumpleaños. El aviso llega a todos el mismo día del cumpleaños, sin antelación que elegir. Se repiten cada año; el 29 de febrero, los años no bisiestos, cae el 28. Pestaña propia, del más cercano al más lejano.
 - **Eventos** propios: título, día, hora opcional, fecha de fin si dura varios días, notas y de quién es: una o varias personas de la casa, o ninguna: entonces es para todos. Se pinta con el color de su persona; si es de varias, con los colores de todas en franjas y sus iconos; si es para todos, con el color de la casa (el oscuro de la app) y el icono de la casa. En el móvil, los puntos de cada día llevan esos colores.
 - **Colores de lo que no es un evento** (tonos que no usa ninguna persona): cumpleaños en rosa oscuro, menú en naranja tostado, tareas en rojo intenso, recurrentes en lima, facturas en amarillo mostaza; mantenimiento y garantías, en gris. Sin iconos: debajo de cada cosa pone qué es. En el móvil, cada uno tiene su punto de color y el gris es uno solo.
 - **Filtro por persona** (encima del calendario, si sois más de uno): «Todos» o una persona. Con una persona se ve lo suyo (eventos y tareas asignadas) y lo que es de toda la casa; no lo que es solo de los demás. Se recuerda en ese navegador.
@@ -306,3 +316,4 @@ Cada fase deja algo que ya se puede usar.
 | 2026-11-14 | Foto opcional en los artículos de la compra (clip en la lista y foto en grande). |
 | 2026-11-16 | Recetas: «Mis recetas» (guardadas, con estrella las favoritas) y «Buscar»; guardar y quitar sin copiar; importar desde una web; nombres únicos en toda la app; el moderador puede cambiar nombres. Número de avisos sin leer en el icono de la app (iPhone y ordenador). |
 | 2026-11-20 | Avisos en iPhone: el contacto de los avisos es la dirección de la app (Apple rechazaba el genérico cuando no hay PUBLIC_URL). |
+| 2026-12-14 | Notas (pestaña de Tareas antes de Ideas, de la casa o personales, fijadas arriba). Dirección opcional en los cumpleaños. Al quitar los comprados, pregunta si añadir la compra a Gastos. |

@@ -4,6 +4,7 @@ import {
   addMonths,
   ageOn,
   Birthday,
+  BIRTHDAY_ADDRESS_MAX,
   BIRTHDAY_NAME_MAX,
   birthdayIn,
   CALENDAR_KINDS,
@@ -51,6 +52,7 @@ const toBirthday = (r: Prisma.BirthdayGetPayload<object>): Birthday => ({
   month: r.month,
   day: r.day,
   year: r.year,
+  address: r.address,
 });
 
 /** Orden dentro de un día: lo propio del calendario primero, luego lo que viene de otras secciones. */
@@ -333,7 +335,17 @@ function validateBirthday(body: unknown) {
     month,
     day,
     year,
+    address: birthdayAddress(b['address']),
   };
+}
+
+/** Dirección opcional del cumpleaños: texto libre de varias líneas. */
+function birthdayAddress(value: unknown): string {
+  if (value === undefined || value === null) return '';
+  if (typeof value !== 'string') throw new BadRequestException('La dirección tiene que ser texto');
+  const address = value.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
+  if (address.length > BIRTHDAY_ADDRESS_MAX) throw new BadRequestException(`La dirección no puede pasar de ${BIRTHDAY_ADDRESS_MAX} caracteres`);
+  return address;
 }
 
 function int(value: unknown, label: string, min: number, max: number): number {

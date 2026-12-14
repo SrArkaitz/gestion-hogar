@@ -1,8 +1,8 @@
 # gestion-hogar
 
-Aplicación para gestionar el hogar: tareas, ideas, compra, recetas, gastos, calendario, inventario y mantenimiento. El diseño completo y la hoja de ruta están en [`docs/DESIGN.md`](docs/DESIGN.md).
+Aplicación para gestionar el hogar: tareas, notas, ideas, compra, recetas, gastos, calendario, inventario y mantenimiento. El diseño completo y la hoja de ruta están en [`docs/DESIGN.md`](docs/DESIGN.md).
 
-Ya funcionan las cuentas y las casas (registro, login, varias casas por persona con administradores, invitaciones por enlace y selector de casa), el tablero de Tareas con tareas recurrentes, el calendario con cumpleaños, el módulo de Ideas, la lista de la compra, las recetas con menú semanal, los gastos y facturas, la app instalable (PWA), los avisos push y adornos en las fiestas. Cada casa elige qué secciones usa.
+Ya funcionan las cuentas y las casas (registro, login, varias casas por persona con administradores, invitaciones por enlace y selector de casa), el tablero de Tareas con tareas recurrentes, el calendario con cumpleaños, las notas de la casa, el módulo de Ideas, la lista de la compra, las recetas con menú semanal, los gastos y facturas, la app instalable (PWA), los avisos push y adornos en las fiestas. Cada casa elige qué secciones usa.
 
 - **Frontend:** Angular 20 (componentes standalone, signals, router con un módulo de rutas por sección)
 - **Backend:** NestJS 11 + Prisma 7 sobre SQLite
@@ -98,7 +98,7 @@ Todas las rutas piden sesión salvo las marcadas como públicas. La sesión va e
 | POST   | `/api/auth/logout-others` | Cierra la sesión en los demás dispositivos (`{ "closed": n }`) |
 | POST   | `/api/households` | Crea una casa; quien la crea es administrador |
 | GET    | `/api/households/:householdId` | Casa con sus miembros |
-| PATCH  | `/api/households/:householdId` | Cambia el nombre (`name`) o las secciones ocultas (`hiddenModules`: `tareas`, `calendario`, `ideas`, `compra`, `recetas`, `gastos`, `inventario`, `mantenimiento`) (admin) |
+| PATCH  | `/api/households/:householdId` | Cambia el nombre (`name`) o las secciones ocultas (`hiddenModules`: `tareas`, `calendario`, `notas`, `ideas`, `compra`, `recetas`, `gastos`, `inventario`, `mantenimiento`) (admin) |
 | PATCH  | `/api/households/:householdId/members/:userId` | Cambia el rol de un miembro (admin) |
 | PATCH  | `/api/households/:householdId/members/:userId/color` | Cambia el color de un miembro (`{ "color": "verde" }`): el propio, o cualquiera si eres admin |
 | DELETE | `/api/households/:householdId/members/:userId` | Salir de la casa, o sacar a alguien (admin) |
@@ -172,7 +172,7 @@ Todas las rutas piden sesión salvo las marcadas como públicas. La sesión va e
 | PATCH  | `/api/households/:householdId/calendar/events/:id` | Edita un evento (se envía entero) |
 | DELETE | `/api/households/:householdId/calendar/events/:id` | Borra un evento |
 | GET    | `/api/households/:householdId/calendar/birthdays` | Cumpleaños |
-| POST   | `/api/households/:householdId/calendar/birthdays` | Crea uno (`name`, `month`, `day`, `year` opcional) |
+| POST   | `/api/households/:householdId/calendar/birthdays` | Crea uno (`name`, `month`, `day`; `year` y `address` opcionales) |
 | PATCH  | `/api/households/:householdId/calendar/birthdays/:id` | Edita uno (se envía entero) |
 | DELETE | `/api/households/:householdId/calendar/birthdays/:id` | Borra uno |
 | GET    | `/api/households/:householdId/inventory/items` | Lo que hay en casa |
@@ -217,6 +217,10 @@ Todas las rutas piden sesión salvo las marcadas como públicas. La sesión va e
 | DELETE | `/api/notifications/:id` | Quita un aviso de la campanita |
 | DELETE | `/api/notifications/read` | Quita todos los avisos ya leídos (`{ "removed": n }`) |
 | POST   | `/api/notifications/read-all` | Marca todos como leídos |
+| GET    | `/api/households/:householdId/notes` | Notas de la casa y tus personales: fijadas primero y luego la última cambiada |
+| POST   | `/api/households/:householdId/notes` | Crea una nota (`title`, `text`, `pinned`, `personal`) |
+| PATCH  | `/api/households/:householdId/notes/:id` | Edita una nota (solo quien la creó puede cambiar `personal`) |
+| DELETE | `/api/households/:householdId/notes/:id` | Borra una nota |
 | GET    | `/api/households/:householdId/ideas` | Ideas de la casa, de la más reciente a la más antigua |
 | POST   | `/api/households/:householdId/ideas` | Propone una idea (`title`, `description`, `category`) |
 | PATCH  | `/api/households/:householdId/ideas/:id` | Edita una idea o cambia su `status` a `nueva`, `en_valoracion` o `descartada` |
@@ -257,7 +261,7 @@ Cuerpo de una tarea recurrente:
 }
 ```
 
-Las rutas de una sección (tareas y recurrentes, calendario, ideas, compra, recetas y menú, gastos y facturas) responden 404 si la casa la tiene oculta.
+Las rutas de una sección (tareas y recurrentes, calendario, notas, ideas, compra, recetas y menú, gastos y facturas) responden 404 si la casa la tiene oculta.
 
 Cuerpo de un gasto:
 

@@ -1,10 +1,11 @@
 /** Secciones de la app que cada casa puede ocultar. "Casa" (ajustes) no está: siempre se ve. */
-export const MODULES = ['tareas', 'calendario', 'ideas', 'compra', 'gastos', 'recetas', 'inventario', 'mantenimiento'] as const;
+export const MODULES = ['tareas', 'calendario', 'notas', 'ideas', 'compra', 'gastos', 'recetas', 'inventario', 'mantenimiento'] as const;
 export type ModuleKey = (typeof MODULES)[number];
 
 export const MODULE_LABELS: Record<ModuleKey, string> = {
   tareas: 'Tareas',
   calendario: 'Calendario',
+  notas: 'Notas',
   ideas: 'Ideas',
   compra: 'Compra',
   recetas: 'Recetas',
@@ -16,6 +17,7 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
 export const MODULE_DESCRIPTIONS: Record<ModuleKey, string> = {
   tareas: 'Tablero de tareas y tareas recurrentes.',
   calendario: 'Lo que tiene fecha, cumpleaños y eventos.',
+  notas: 'Apuntes de la casa: el wifi, teléfonos, tallas… (una pestaña de Tareas).',
   ideas: 'Ideas para valorar y convertir en tareas (una pestaña de Tareas).',
   compra: 'Lista de la compra compartida.',
   recetas: 'Recetario y menú semanal.',
@@ -24,10 +26,11 @@ export const MODULE_DESCRIPTIONS: Record<ModuleKey, string> = {
   mantenimiento: 'Revisiones periódicas de la casa y el coche.',
 };
 
-/** Dirección de cada sección en la web. Ideas es una pestaña de Tareas. */
+/** Dirección de cada sección en la web. Notas e Ideas son pestañas de Tareas. */
 export const MODULE_PATHS: Record<ModuleKey, string> = {
   tareas: '/tareas',
   calendario: '/calendario',
+  notas: '/tareas/notas',
   ideas: '/tareas/ideas',
   compra: '/compra',
   recetas: '/recetas',

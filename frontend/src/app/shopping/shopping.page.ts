@@ -1,6 +1,14 @@
+import { HttpClient } from '@angular/common/http';
 import { Component, ElementRef, OnDestroy, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import {
+  EXPENSE_NOTES_MAX,
+  Expense,
+  ExpenseInput,
+  formatEuros,
+  Member,
   guessSection,
   productKey,
   SHOPPING_NAME_MAX,
@@ -12,7 +20,9 @@ import {
   ShoppingProduct,
 } from '@hogar/shared';
 import { errorMessage } from '../core/errors';
+import { HouseholdsService } from '../core/households.service';
 import { SessionService } from '../core/session.service';
+import { ExpenseDialog } from '../expenses/expense-dialog';
 import { ItemDialog } from './item-dialog';
 import { ShoppingStore } from './shopping.store';
 
@@ -23,13 +33,15 @@ const SUGGESTIONS = 6;
 
 @Component({
   selector: 'app-shopping-page',
-  imports: [FormsModule, ItemDialog],
+  imports: [ExpenseDialog, FormsModule, ItemDialog, RouterLink],
   host: { class: 'view' },
   templateUrl: './shopping.page.html',
 })
 export class ShoppingPage implements OnDestroy {
   protected readonly store = inject(ShoppingStore);
-  private readonly session = inject(SessionService);
+  protected readonly session = inject(SessionService);
+  private readonly http = inject(HttpClient);
+  private readonly households = inject(HouseholdsService);
 
   protected readonly sectionLabels = SHOPPING_SECTION_LABELS;
   protected readonly nameMax = SHOPPING_NAME_MAX;
@@ -43,6 +55,17 @@ export class ShoppingPage implements OnDestroy {
   protected readonly viewing = signal<{ name: string; url: string } | null>(null);
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
   private readonly dialog = viewChild(ItemDialog);
+  private readonly expenseDialog = viewChild(ExpenseDialog);
+  /**
+   * Al quitar los comprados (si la casa usa Gastos): 'ask' pregunta si apuntar la compra como gasto
+   * y 'expense' abre el gasto ya rellenado.
+   */
+  protected readonly finishing = signal<'ask' | 'expense' | null>(null);
+  protected readonly expenseMembers = signal<Member[]>([]);
+  protected readonly expensePreset = signal<Partial<ExpenseInput> | null>(null);
+  /** Aviso tras apuntar el gasto. */
+  protected readonly notice = signal('');
+  protected readonly me = computed(() => this.session.user()?.id ?? '');
   private readonly householdId = computed(() => this.session.household()?.id);
 
   /** Lo que ya está en la lista, pendiente o en el carro: no tiene sentido sugerirlo. */
@@ -118,8 +141,46 @@ export class ShoppingPage implements OnDestroy {
   }
 
   protected async clearDone() {
+    this.notice.set('');
+    if (this.session.uses('gastos')) {
+      this.finishing.set('ask');
+      return;
+    }
     const n = this.inCart().length;
     if (!confirm(`¿Quitar de la lista ${n === 1 ? 'lo que hay' : `los ${n} artículos que hay`} en el carro?`)) return;
+    await this.run(() => this.store.clearDone().then(() => undefined));
+  }
+
+  /** «No, solo quitar»: quita los comprados sin apuntar nada. */
+  protected async onlyClear() {
+    this.finishing.set(null);
+    await this.run(() => this.store.clearDone().then(() => undefined));
+  }
+
+  /** «Sí»: abre el gasto con la compra (concepto, Supermercado y lo comprado en las notas). */
+  protected async askExpense() {
+    const id = this.householdId();
+    if (!id) return;
+    await this.run(async () => {
+      const household = await this.households.get(id);
+      this.expenseMembers.set(household.members);
+      this.expensePreset.set({ concept: 'Compra', category: 'Supermercado', notes: boughtList(this.inCart()) });
+      this.finishing.set('expense');
+    });
+    if (this.finishing() === 'ask') this.finishing.set(null);
+  }
+
+  /** Apunta el gasto y, si ha ido bien, quita los comprados. */
+  protected async onExpenseSave(input: ExpenseInput) {
+    let expense: Expense;
+    try {
+      expense = await firstValueFrom(this.http.post<Expense>(`/api/households/${this.householdId()}/expenses`, input));
+    } catch (err) {
+      this.expenseDialog()?.showError(errorMessage(err, 'No se pudo apuntar el gasto. Revisa la conexión y vuelve a intentarlo.'));
+      return;
+    }
+    this.finishing.set(null);
+    this.notice.set(`Apuntado en Gastos: ${expense.concept}, ${formatEuros(expense.amount)}.`);
     await this.run(() => this.store.clearDone().then(() => undefined));
   }
 
@@ -153,4 +214,10 @@ export class ShoppingPage implements OnDestroy {
       this.status.set(errorMessage(err, 'No se pudo. Revisa la conexión y vuelve a intentarlo.'));
     }
   }
+}
+
+/** Lo comprado, para las notas del gasto: "Leche (2), pan, huevos (una docena)". */
+function boughtList(items: ShoppingItem[]): string {
+  const text = items.map((i) => (i.quantity ? `${i.name} (${i.quantity})` : i.name)).join(', ');
+  return text.length > EXPENSE_NOTES_MAX ? text.slice(0, EXPENSE_NOTES_MAX - 1) + '…' : text;
 }

@@ -2,6 +2,7 @@ export * from './common';
 export * from './users';
 export * from './tasks';
 export * from './ideas';
+export * from './notes';
 export * from './recurring';
 export * from './notifications';
 export * from './shopping';

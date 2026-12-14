@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ageOn, Birthday, BIRTHDAY_NAME_MAX, daysInMonth, Member, nextBirthday } from '@hogar/shared';
+import { ageOn, Birthday, BIRTHDAY_ADDRESS_MAX, BIRTHDAY_NAME_MAX, daysInMonth, Member, nextBirthday } from '@hogar/shared';
 import { Avatar } from '../core/avatar';
 import { HouseholdsService } from '../core/households.service';
 import { initials } from '../tasks/people';
@@ -41,6 +41,7 @@ export class BirthdaysPage {
   protected readonly months = MONTHS;
   protected readonly soonDays = SOON_DAYS;
   protected readonly nameMax = BIRTHDAY_NAME_MAX;
+  protected readonly addressMax = BIRTHDAY_ADDRESS_MAX;
   protected readonly thisYear = new Date().getFullYear();
 
   protected readonly birthdays = signal<Birthday[]>([]);
@@ -54,7 +55,7 @@ export class BirthdaysPage {
     const written = new Set(this.birthdays().map((b) => `${b.month}-${b.day}-${b.name.trim().toLowerCase()}`));
     const fromMembers = this.members()
       .filter((m) => m.birthday && !written.has(`${m.birthday.month}-${m.birthday.day}-${m.name.trim().toLowerCase()}`))
-      .map((m) => ({ b: { id: 'cuenta-' + m.id, name: m.name, month: m.birthday!.month, day: m.birthday!.day, year: null }, member: m }));
+      .map((m) => ({ b: { id: 'cuenta-' + m.id, name: m.name, month: m.birthday!.month, day: m.birthday!.day, year: null, address: '' }, member: m }));
     return [...this.birthdays().map((b) => ({ b, member: null })), ...fromMembers]
       .map(({ b, member }) => {
         const next = nextBirthday(b, today);
@@ -69,6 +70,7 @@ export class BirthdaysPage {
   protected readonly month = signal(1);
   protected readonly day = signal(1);
   protected readonly year = signal<number | null>(null);
+  protected readonly address = signal('');
   protected readonly formError = signal('');
   protected readonly dayOptions = computed(() => Array.from({ length: daysInMonth(this.month()) }, (_, i) => i + 1));
 
@@ -99,6 +101,7 @@ export class BirthdaysPage {
     this.month.set(b?.month ?? new Date().getMonth() + 1);
     this.day.set(b?.day ?? 1);
     this.year.set(b?.year ?? null);
+    this.address.set(b?.address ?? '');
     this.formError.set('');
     this.editing.set(b);
   }
@@ -119,6 +122,7 @@ export class BirthdaysPage {
         month: +this.month(),
         day: +this.day(),
         year,
+        address: this.address(),
       });
       this.editing.set(undefined);
       await this.load();
