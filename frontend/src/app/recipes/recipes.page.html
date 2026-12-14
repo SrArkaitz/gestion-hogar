@@ -4,6 +4,9 @@
     <p class="sub">Las que habéis apuntado, importado o guardado.</p>
   </div>
   <div class="top-acts">
+    <a class="btn ghost lupa" routerLink="/recetas/buscar" aria-label="Buscar recetas (también las de otras casas)" title="Buscar recetas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+    </a>
     <button type="button" class="btn ghost" (click)="importing.set(true)">Importar de una web</button>
     <a class="btn" routerLink="/recetas/nueva">Nueva receta</a>
   </div>
@@ -14,8 +17,8 @@
 @if (store.recipes().length) {
   <div class="filters" role="group" aria-label="Filtros">
     <label class="search">
-      <span class="sr-only">Buscar</span>
-      <input type="search" name="search" placeholder="Buscar plato o ingrediente" [(ngModel)]="search" />
+      <span class="sr-only">Filtrar Mis recetas</span>
+      <input type="search" name="search" placeholder="Filtrar mis recetas" [(ngModel)]="search" />
     </label>
     <div class="seg" role="group" aria-label="Tipo de plato">
       <button type="button" [attr.aria-pressed]="kind() === ''" (click)="kind.set('')">Todos</button>
@@ -77,7 +80,7 @@
       @if (filtering()) {
         <p class="empty">{{ origin() === 'fav' ? 'Aún no hay favoritas. Marca la estrella de una receta y saldrá arriba para toda la casa.' : 'Ninguna receta con estos filtros.' }} <button type="button" class="link" (click)="clearFilters()">Quitar filtros</button></p>
       } @else {
-        <p class="empty">Aún no tenéis recetas guardadas. <a routerLink="/recetas/nueva">Apunta una</a>, <button type="button" class="link" (click)="importing.set(true)">impórtala de una web</button> o <a routerLink="/recetas/buscar">busca entre las de otras casas</a>.</p>
+        <p class="empty">Aún no tenéis recetas guardadas. <a routerLink="/recetas/nueva">Apunta una</a>, <button type="button" class="link" (click)="importing.set(true)">impórtala de una web</button> o búscalas entre las de otras casas con la <a routerLink="/recetas/buscar">lupa</a>.</p>
       }
     }
   }

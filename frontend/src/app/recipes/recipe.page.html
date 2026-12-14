@@ -49,7 +49,7 @@
 
     @if (r.saved) {
       <p class="unsave"><button type="button" class="link" [disabled]="saving()" (click)="setSaved(false)">Quitar de Mis recetas</button>
-        <span class="n">(no se borra: la puedes volver a encontrar en Buscar)</span></p>
+        <span class="n">(no se borra: la puedes volver a encontrar con la lupa de Mis recetas)</span></p>
     }
 
     @if (!r.mine && moderator()) {
