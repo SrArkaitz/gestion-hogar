@@ -109,7 +109,7 @@ export class CalendarService {
         if (!inRange(d)) continue;
         const age = ageOn(b, d);
         written.add(d + '|' + b.name.trim().toLowerCase());
-        items.push(item('cumple', d, `Cumpleaños de ${b.name}`, b.id, null, { detail: age !== null ? `Cumple ${age}` : null }));
+        items.push(item('cumple', d, `🎂 ${b.name}`, b.id, null, { detail: age !== null ? `Cumple ${age}` : null }));
       }
     }
     // Y los de la gente de la casa que lo ha puesto en su cuenta (salvo que ya esté apuntado igual a mano).
@@ -121,7 +121,7 @@ export class CalendarService {
       for (const y of years) {
         const d = birthdayIn({ month: user.birthMonth!, day: user.birthDay! }, y);
         if (!inRange(d) || written.has(d + '|' + user.name.trim().toLowerCase())) continue;
-        items.push(item('cumple', d, `Cumpleaños de ${user.name}`, user.id, '/casa', { detail: 'De la casa', people: [user.id] }));
+        items.push(item('cumple', d, `🎂 ${user.name}`, user.id, '/casa', { detail: 'De la casa', people: [user.id] }));
       }
     }
 
