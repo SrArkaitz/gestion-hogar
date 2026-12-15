@@ -217,9 +217,9 @@ Todas las rutas piden sesión salvo las marcadas como públicas. La sesión va e
 | DELETE | `/api/notifications/:id` | Quita un aviso de la campanita |
 | DELETE | `/api/notifications/read` | Quita todos los avisos ya leídos (`{ "removed": n }`) |
 | POST   | `/api/notifications/read-all` | Marca todos como leídos |
-| GET    | `/api/households/:householdId/notes` | Notas de la casa y tus personales: fijadas primero y luego la última cambiada |
-| POST   | `/api/households/:householdId/notes` | Crea una nota (`title`, `text`, `pinned`, `personal`) |
-| PATCH  | `/api/households/:householdId/notes/:id` | Edita una nota (solo quien la creó puede cambiar `personal`) |
+| GET    | `/api/households/:householdId/notes` | Notas de la casa, la última apuntada primero |
+| POST   | `/api/households/:householdId/notes` | Crea una nota (`text`, obligatorio) |
+| PATCH  | `/api/households/:householdId/notes/:id` | Cambia el texto de una nota (`text`) |
 | DELETE | `/api/households/:householdId/notes/:id` | Borra una nota |
 | GET    | `/api/households/:householdId/ideas` | Ideas de la casa, de la más reciente a la más antigua |
 | POST   | `/api/households/:householdId/ideas` | Propone una idea (`title`, `description`, `category`) |

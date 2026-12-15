@@ -22,7 +22,7 @@ Una aplicación web para organizar la casa en un solo sitio: tareas, ideas, comp
 | # | Módulo | Qué hace |
 |---|--------|----------|
 | 1 | **Tareas** | Tablero con columnas, prioridad (alta, media, baja), fecha límite y personas asignadas. Incluye **tareas recurrentes** que se crean solas cada cierto tiempo. |
-| 2 | **Notas** | Apuntes sueltos de la casa (el wifi, teléfonos, tallas), compartidos o solo para uno. Pestaña de Tareas. |
+| 2 | **Notas** | Notas rápidas de la casa: se escribe y se añade, sin título. Pestaña de Tareas. |
 | 3 | **Ideas** | Espacio aparte para apuntar ideas y valorarlas. Una idea **aceptada** pasa a ser una tarea con un botón. |
 | 4 | **Lista de la compra** | Lista compartida para usar en el súper desde el móvil, marcando lo que se va cogiendo. |
 | 5 | **Recetas y menús** | Recetario de platos y menú semanal opcional que manda los ingredientes a la lista de la compra. |
@@ -96,10 +96,10 @@ Una aplicación web para organizar la casa en un solo sitio: tareas, ideas, comp
 ### 3.2 Notas
 
 - Es la tercera pestaña de *Tareas*, antes de *Ideas*. Se puede ocultar por separado en *Casa → Secciones*.
-- **Nota:** título y texto libre (respeta los saltos de línea), para lo que conviene tener a mano: la clave del wifi, el teléfono del fontanero, tallas…
-- **De la casa o personal:** por defecto la ven y la cambian todos los de la casa. Con *Solo para mí* solo la ve quien la creó (para los demás no existe); solo esa persona puede hacerla personal o volver a compartirla.
-- **Fijar:** con la chincheta sale arriba. Después, la última que se ha cambiado. Cada nota enseña quién la cambió por última vez y cuándo (fijarla no cuenta como cambiarla).
-- **Buscar:** con más de tres notas aparece un buscador por título y texto (sin importar tildes ni mayúsculas).
+- **Para apuntar rápido:** arriba hay un cuadro de texto y *Añadir*. No hay título ni más campos: solo la nota. Intro la añade y Mayús+Intro hace un salto de línea (se respetan al mostrarla).
+- **Lista:** la última que se apuntó, primero. Todos los de la casa las ven. Cada nota enseña quién la cambió por última vez y cuándo.
+- **Editar y borrar:** tocando la nota se edita en su sitio (*Guardar* / *Cancelar*); la × la borra.
+- **Buscar:** con más de cinco notas aparece un buscador por el texto (sin importar tildes ni mayúsculas).
 
 ### 3.2b Ideas
 
@@ -318,3 +318,4 @@ Cada fase deja algo que ya se puede usar.
 | 2026-11-20 | Avisos en iPhone: el contacto de los avisos es la dirección de la app (Apple rechazaba el genérico cuando no hay PUBLIC_URL). |
 | 2026-12-14 | Notas (pestaña de Tareas antes de Ideas, de la casa o personales, fijadas arriba). Dirección opcional en los cumpleaños. Al quitar los comprados, pregunta si añadir la compra a Gastos. |
 | 2026-12-14 | Recetas: el buscador deja de ser una pestaña y se abre con una lupa en Mis recetas. |
+| 2026-12-15 | Notas rápidas: solo texto y *Añadir*, sin título, fijar ni notas personales (el título de las que había pasa a la primera línea). |

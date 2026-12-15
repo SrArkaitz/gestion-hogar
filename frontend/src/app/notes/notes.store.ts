@@ -43,13 +43,13 @@ export class NotesStore {
 
   async create(input: NoteInput): Promise<Note> {
     const note = await firstValueFrom(this.http.post<Note>(this.api, input));
-    this.notes.update((list) => sorted([note, ...list]));
+    this.notes.update((list) => [note, ...list]);
     return note;
   }
 
-  async update(id: string, patch: Partial<NoteInput>): Promise<Note> {
+  async update(id: string, patch: NoteInput): Promise<Note> {
     const note = await firstValueFrom(this.http.patch<Note>(`${this.api}/${id}`, patch));
-    this.notes.update((list) => sorted(list.map((n) => (n.id === id ? note : n))));
+    this.notes.update((list) => list.map((n) => (n.id === id ? note : n)));
     return note;
   }
 
@@ -59,7 +59,3 @@ export class NotesStore {
   }
 }
 
-/** Fijadas primero y luego la última que se ha cambiado (igual que el servidor). */
-function sorted(list: Note[]): Note[] {
-  return [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
-}

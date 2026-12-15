@@ -773,19 +773,19 @@ form.ng-submitted :is(input, select, textarea).ng-invalid:focus-visible { outlin
 .photo-view figcaption { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; padding: 0 4px; }
 
 /* Notas */
-.notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; align-items: start; }
-.note { background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; border-top: 3px solid transparent; }
-.note.pinned { border-top-color: var(--accent); }
-.note-body { all: unset; display: flex; flex-direction: column; gap: 4px; cursor: pointer; min-width: 0; }
+.quick-note { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 14px; max-width: 760px; }
+.quick-note textarea, .note-edit textarea { font: inherit; font-size: 15px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-height: 48px; resize: vertical; box-shadow: var(--shadow); }
+.quick-note .btn { flex-shrink: 0; min-height: 48px; }
+.notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.note { background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 12px 8px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.note-body { all: unset; cursor: text; white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 1.45; }
 .note-body:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-.note .t { font-weight: 700; overflow-wrap: anywhere; }
-.note .txt { font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; }
 .note .meta .by { color: var(--muted); }
-.note .pin { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
-.note .pin svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.note .pin.on { color: var(--accent); }
-.note .pin.on svg { fill: currentColor; }
-.note .pin:hover { background: var(--surface); }
+.note .del { margin-left: auto; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.note .del:hover { background: var(--surface); color: var(--alta); }
+.note-edit { display: flex; flex-direction: column; gap: 8px; }
+.note-edit textarea { box-shadow: none; }
+.note-edit .acts { display: flex; justify-content: flex-end; gap: 8px; }
 .dlg.finish p { margin: 0; }
 /* Lupa de Mis recetas (abre el buscador) */
 header.top .btn.lupa { display: inline-grid; place-items: center; padding-inline: 10px; }

@@ -1,12 +1,12 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Note, NOTE_TEXT_MAX, NOTE_TITLE_MAX, productKey } from '@hogar/shared';
+import { Note, NOTE_TEXT_MAX, productKey } from '@hogar/shared';
 import { errorMessage } from '../core/errors';
 import { SessionService } from '../core/session.service';
 import { TasksTabs } from '../tasks/tasks-tabs';
 import { NotesStore } from './notes.store';
 
-/** Notas de la casa: apuntes sueltos (el wifi, teléfonos, tallas…). Las personales solo las ve quien las crea. */
+/** Notas rápidas de la casa: se escribe y se añade, sin título ni más campos. */
 @Component({
   selector: 'app-notes-page',
   imports: [FormsModule, TasksTabs],
@@ -17,27 +17,22 @@ export class NotesPage {
   protected readonly store = inject(NotesStore);
   private readonly session = inject(SessionService);
 
-  protected readonly titleMax = NOTE_TITLE_MAX;
   protected readonly textMax = NOTE_TEXT_MAX;
-  protected readonly me = computed(() => this.session.user()?.id);
-
+  protected readonly draft = signal('');
   protected readonly query = signal('');
-  /** Diálogo: undefined = cerrado, null = nota nueva. */
-  protected readonly editing = signal<Note | null | undefined>(undefined);
-  protected readonly title = signal('');
-  protected readonly text = signal('');
-  protected readonly pinned = signal(false);
-  protected readonly personal = signal(false);
+  /** La nota que se está editando en su sitio. */
+  protected readonly editingId = signal<string | null>(null);
+  protected readonly editText = signal('');
   protected readonly busy = signal(false);
   protected readonly formError = signal('');
 
   private readonly memberNames = computed(() => new Map(this.store.members().map((m) => [m.id, m.name])));
 
-  /** Las que coinciden con la búsqueda (título o texto, sin importar tildes ni mayúsculas). */
+  /** Las que coinciden con la búsqueda (sin importar tildes ni mayúsculas). */
   protected readonly visible = computed(() => {
     const q = productKey(this.query());
     const notes = this.store.notes();
-    return q ? notes.filter((n) => productKey(`${n.title} ${n.text}`).includes(q)) : notes;
+    return q ? notes.filter((n) => productKey(n.text).includes(q)) : notes;
   });
 
   constructor() {
@@ -54,56 +49,57 @@ export class NotesPage {
     return `${name} · ${date}`;
   }
 
-  /** Solo quien la creó puede hacerla personal (o volver a compartirla). */
-  protected canChangePersonal(): boolean {
-    const n = this.editing();
-    return !n || n.createdById === this.me();
+  /** Intro añade; Mayús+Intro hace un salto de línea. */
+  protected enterToAdd(e: Event) {
+    const k = e as KeyboardEvent;
+    if (k.shiftKey || k.isComposing) return;
+    e.preventDefault();
+    void this.add();
   }
 
-  protected open(n: Note | null) {
-    this.title.set(n?.title ?? '');
-    this.text.set(n?.text ?? '');
-    this.pinned.set(n?.pinned ?? false);
-    this.personal.set(n?.personal ?? false);
-    this.formError.set('');
-    this.busy.set(false);
-    this.editing.set(n);
-  }
-
-  protected async togglePin(n: Note) {
-    this.store.error.set(null);
-    try {
-      await this.store.update(n.id, { pinned: !n.pinned });
-    } catch (err) {
-      this.store.error.set(errorMessage(err, 'No se pudo fijar.'));
-    }
-  }
-
-  protected async save() {
-    if (this.busy()) return;
-    if (!this.title().trim()) return this.formError.set('Escribe el título.');
-    const n = this.editing();
-    const input = { title: this.title(), text: this.text(), pinned: this.pinned(), ...(this.canChangePersonal() ? { personal: this.personal() } : {}) };
+  protected async add() {
+    const text = this.draft().trim();
+    if (!text || this.busy()) return;
     this.busy.set(true);
+    this.formError.set('');
     try {
-      if (n) await this.store.update(n.id, input);
-      else await this.store.create(input);
-      this.editing.set(undefined);
+      await this.store.create({ text });
+      this.draft.set('');
     } catch (err) {
-      this.formError.set(errorMessage(err, 'No se pudo guardar. Revisa la conexión y vuelve a intentarlo.'));
+      this.formError.set(errorMessage(err, 'No se pudo añadir. Revisa la conexión y vuelve a intentarlo.'));
     } finally {
       this.busy.set(false);
     }
   }
 
-  protected async remove() {
-    const n = this.editing();
-    if (!n || !confirm(`¿Borrar la nota «${n.title}»?`)) return;
+  protected edit(n: Note) {
+    this.editText.set(n.text);
+    this.editingId.set(n.id);
+  }
+
+  protected async saveEdit(n: Note) {
+    const text = this.editText().trim();
+    if (!text || this.busy()) return;
+    this.busy.set(true);
+    this.store.error.set(null);
+    try {
+      if (text !== n.text) await this.store.update(n.id, { text });
+      this.editingId.set(null);
+    } catch (err) {
+      this.store.error.set(errorMessage(err, 'No se pudo guardar la nota.'));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async remove(n: Note) {
+    const preview = n.text.length > 40 ? n.text.slice(0, 40) + '…' : n.text;
+    if (!confirm(`¿Borrar la nota «${preview}»?`)) return;
+    this.store.error.set(null);
     try {
       await this.store.remove(n.id);
-      this.editing.set(undefined);
     } catch (err) {
-      this.formError.set(errorMessage(err, 'No se pudo borrar.'));
+      this.store.error.set(errorMessage(err, 'No se pudo borrar la nota.'));
     }
   }
 }

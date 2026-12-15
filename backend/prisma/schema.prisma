@@ -271,15 +271,12 @@ model Idea {
 
 // ---------- Notas ----------
 
-/// Nota de la casa (pestaña de Tareas). Las personales solo las ve quien las creó.
+/// Nota rápida de la casa (pestaña de Tareas): solo texto, la ven todos.
 model Note {
   id          String    @id @default(uuid())
   householdId String
   household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  title       String
-  text        String    @default("")
-  pinned      Boolean   @default(false)
-  personal    Boolean   @default(false)
+  text        String
   createdById String
   createdBy   User      @relation("NoteCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
   updatedById String

@@ -12,8 +12,8 @@ export class NotesController {
   constructor(private readonly notes: NotesService) {}
 
   @Get()
-  list(@Param('householdId') householdId: string, @CurrentUser() user: User): Promise<Note[]> {
-    return this.notes.list(householdId, user.id);
+  list(@Param('householdId') householdId: string): Promise<Note[]> {
+    return this.notes.list(householdId);
   }
 
   @Post()
@@ -28,7 +28,7 @@ export class NotesController {
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('householdId') householdId: string, @Param('id') id: string, @CurrentUser() user: User): Promise<void> {
-    return this.notes.remove(householdId, id, user.id);
+  remove(@Param('householdId') householdId: string, @Param('id') id: string): Promise<void> {
+    return this.notes.remove(householdId, id);
   }
 }
